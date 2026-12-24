@@ -1330,3 +1330,89 @@
         ctx.rotate(rot.angle);
         ctx.strokeStyle = 'rgba(224, 86, 253, 0.65)';
         ctx.lineWidth = 5;
+        for (let k = 0; k < 3; k++) {
+          ctx.rotate((Math.PI * 2) / 3);
+          ctx.beginPath();
+          ctx.moveTo(10, 0);
+          ctx.lineTo(rot.r, 0);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw Boss (Maestro Dissonance)
+      if (this.boss) {
+        ctx.save();
+        ctx.translate(this.boss.x, this.boss.y);
+        ctx.fillStyle = this.boss.hitFlash > 0 ? '#ffffff' : '#ff3b6b';
+        ctx.strokeStyle = '#0b0e1e';
+        ctx.lineWidth = 5;
+        ctx.shadowColor = '#ff3b6b';
+        ctx.shadowBlur = 26 + this.beatPulse * 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.boss.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+        // Crown
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.moveTo(-36, -64);
+        ctx.lineTo(-22, -98);
+        ctx.lineTo(0, -76);
+        ctx.lineTo(22, -98);
+        ctx.lineTo(36, -64);
+        ctx.closePath();
+        ctx.fill();
+        // Boss glyph
+        ctx.fillStyle = '#fff8eb';
+        ctx.font = '700 68px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('𝄞', 0, 4);
+        ctx.restore();
+      }
+
+      // Draw Musician
+      this.musician.draw(ctx, this.time, this.beatPulse);
+
+      // Draw Attacks
+      for (const a of this.attacks) {
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.fillStyle = a.color;
+        ctx.strokeStyle = '#0b0e1e';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = a.color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, a.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+        ctx.fillStyle = '#0b0e1e';
+        ctx.font = `800 ${Math.round(a.r * 1.15)}px Fredoka, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(a.glyph, 0, 1);
+        ctx.restore();
+      }
+
+      this.fx.draw(ctx);
+      ctx.restore();
+    }
+
+    loop(ts) {
+      if (!this.lastFrame) this.lastFrame = ts;
+      const dt = Math.min(0.05, (ts - this.lastFrame) / 1000);
+      this.lastFrame = ts;
+      this.update(dt);
+      this.draw();
+      requestAnimationFrame((t) => this.loop(t));
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    new NoteDefenseGame();
+  });
+})();
