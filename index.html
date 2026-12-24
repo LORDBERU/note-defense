@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NOTE DEFENSE — 2D Rhythm Defense Arcade Game</title>
+  <meta name="description" content="Protect the musician from synchronized rhythmic attacks in NOTE DEFENSE, a vibrant 2D HTML5 Canvas rhythm-defense game." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <div id="game-wrapper">
+      <canvas id="gameCanvas" width="1280" height="720" aria-label="Note Defense Game Canvas"></canvas>
+
+      <!-- ===== IN-GAME HUD ===== -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-group hud-left">
+          <div class="hud-health-wrap">
+            <div class="hud-health-top">
+              <span class="hud-label">HEALTH</span>
+              <span id="hud-hp-text" class="hud-hp-text">100 / 100</span>
+            </div>
+            <div class="health-track">
+              <div id="hud-hp-fill" class="health-fill" style="width:100%"></div>
+            </div>
+          </div>
+
+          <div class="hud-chip" id="hud-shield-chip">
+            <span class="hud-label">SHIELD</span>
+            <span id="hud-shield-text" class="hud-value small teal">READY</span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-center">
