@@ -338,3 +338,230 @@
       apron.addColorStop(0.28, '#3b2429');
       apron.addColorStop(1, '#121024');
       ctx.fillStyle = apron;
+      ctx.fillRect(0, STAGE_BOTTOM, W, 40);
+
+      for (let i = 0; i < 11; i++) {
+        const fx = 90 + i * 110;
+        const glow = i % 2 === 0 ? '#ffd166' : '#4cc9f0';
+        ctx.save();
+        ctx.fillStyle = glow;
+        ctx.shadowColor = glow;
+        ctx.shadowBlur = 12;
+        ctx.globalAlpha = 0.7 + beatPulse * 0.28;
+        ctx.beginPath();
+        ctx.ellipse(fx, STAGE_BOTTOM + 6, 12, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Layer 7: Bouncing Crowd Silhouettes
+      for (const c of this.crowd) {
+        const bounce = Math.abs(Math.sin(time * 4.1 + c.phase)) * (5 + beatPulse * 11);
+        ctx.fillStyle = c.color;
+        ctx.beginPath();
+        ctx.ellipse(c.x, H + 8, c.r * 1.15, c.h * 0.72, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(c.x, H - c.h - bounce + 26, c.r * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    drawSpeaker(ctx, x, y, w, h, beatPulse, accent) {
+      ctx.save();
+      ctx.fillStyle = '#151830';
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      const cone = (cy, br) => {
+        const r = br + beatPulse * 3.8;
+        ctx.fillStyle = '#0c0f22';
+        ctx.beginPath();
+        ctx.arc(x + w / 2, cy, r + 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.55 + beatPulse * 0.4;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(x + w / 2, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#252b4d';
+        ctx.beginPath();
+        ctx.arc(x + w / 2, cy, br * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      };
+      cone(y + 48, 21);
+      cone(y + 118, 27);
+      ctx.restore();
+    }
+
+    drawCurtain(ctx, edgeX, dir) {
+      ctx.save();
+      const g = ctx.createLinearGradient(edgeX, 0, edgeX + dir * 92, 0);
+      g.addColorStop(0, '#5a1632');
+      g.addColorStop(0.55, '#8c2246');
+      g.addColorStop(1, '#3b0f22');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(edgeX, 0);
+      ctx.lineTo(edgeX + dir * 92, 0);
+      ctx.quadraticCurveTo(edgeX + dir * 56, 220, edgeX + dir * 30, STAGE_TOP + 58);
+      ctx.lineTo(edgeX, STAGE_TOP + 118);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#ffd166';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(edgeX + dir * 70, 0);
+      ctx.quadraticCurveTo(edgeX + dir * 48, 220, edgeX + dir * 24, STAGE_TOP + 72);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     4. DETAILED 2D MUSICIAN CHARACTER
+     ------------------------------------------------------------------------ */
+  class Musician {
+    constructor() {
+      this.x = W / 2;
+      this.y = 408;
+      this.radius = 34;
+      this.shieldRadius = 86;
+      this.shieldActive = false;
+      this.shieldTimer = 0;
+      this.shieldCooldown = 0;
+      this.invuln = 0;
+      this.animState = 'idle'; // idle | playing | block | hit | victory
+      this.animTimer = 0;
+    }
+
+    reset(level) {
+      this.x = level === 1 ? 300 : W / 2;
+      this.y = 412;
+      this.shieldActive = false;
+      this.shieldTimer = 0;
+      this.shieldCooldown = 0;
+      this.invuln = 0;
+      this.animState = 'playing';
+      this.animTimer = 0;
+    }
+
+    activateShield() {
+      if (this.shieldCooldown > 0) return false;
+      this.shieldActive = true;
+      this.shieldTimer = 0.34;
+      this.shieldCooldown = 0.14;
+      this.animState = 'block';
+      this.animTimer = 0.34;
+      return true;
+    }
+
+    triggerHit() {
+      this.invuln = 1.1;
+      this.animState = 'hit';
+      this.animTimer = 0.45;
+    }
+
+    triggerVictory() {
+      this.animState = 'victory';
+      this.animTimer = 999;
+    }
+
+    update(dt) {
+      this.shieldTimer = Math.max(0, this.shieldTimer - dt);
+      this.shieldCooldown = Math.max(0, this.shieldCooldown - dt);
+      if (this.shieldTimer <= 0) this.shieldActive = false;
+      this.invuln = Math.max(0, this.invuln - dt);
+      if (this.animTimer > 0 && this.animState !== 'victory') {
+        this.animTimer -= dt;
+        if (this.animTimer <= 0) this.animState = 'playing';
+      }
+    }
+
+    draw(ctx, time, beatPulse) {
+      const bob =
+        this.animState === 'victory'
+          ? Math.abs(Math.sin(time * 8)) * -18
+          : this.animState === 'hit'
+            ? Math.sin(time * 40) * 5
+            : Math.sin(time * 5.8) * 3.5 - beatPulse * 4;
+      const blink = this.invuln > 0 && Math.floor(time * 18) % 2 === 0;
+
+      ctx.save();
+      ctx.translate(this.x, this.y);
+
+      // Timing Guide Ring (always visible so player learns when to block)
+      ctx.save();
+      ctx.strokeStyle = this.shieldActive ? '#4cc9f0' : 'rgba(255, 209, 102, 0.34)';
+      ctx.lineWidth = this.shieldActive ? 4 : 2.5;
+      ctx.setLineDash(this.shieldActive ? [] : [10, 8]);
+      ctx.beginPath();
+      ctx.arc(0, 0, this.shieldRadius + beatPulse * 4, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // Active Defensive Shield Dome
+      if (this.shieldActive) {
+        ctx.save();
+        const sg = ctx.createRadialGradient(0, 0, 26, 0, 0, this.shieldRadius + 10);
+        sg.addColorStop(0, 'rgba(76, 201, 240, 0.08)');
+        sg.addColorStop(0.75, 'rgba(76, 201, 240, 0.28)');
+        sg.addColorStop(1, 'rgba(46, 196, 182, 0.55)');
+        ctx.fillStyle = sg;
+        ctx.strokeStyle = '#6cf0ff';
+        ctx.lineWidth = 4;
+        ctx.shadowColor = '#4cc9f0';
+        ctx.shadowBlur = 22;
+        ctx.beginPath();
+        ctx.arc(0, 0, this.shieldRadius + 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.38)';
+      ctx.beginPath();
+      ctx.ellipse(0, 44, 34, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (blink) ctx.globalAlpha = 0.5;
+
+      // Flowing stage scarf
+      ctx.fillStyle = '#ff5c77';
+      ctx.beginPath();
+      ctx.moveTo(-12, 0 + bob);
+      ctx.quadraticCurveTo(-36, 12 + Math.sin(time * 7) * 9, -52, 22 + Math.cos(time * 6) * 6);
+      ctx.lineTo(-42, 34 + Math.cos(time * 6) * 5);
+      ctx.quadraticCurveTo(-22, 22, -8, 12 + bob);
+      ctx.closePath();
+      ctx.fill();
+
+      // Legs tapping on the beat
+      ctx.fillStyle = '#1f2340';
+      ctx.fillRect(-13, 24 + bob * 0.4, 9, 18);
+      ctx.fillRect(4, 24 + (beatPulse * -4), 9, 18);
+
+      // Jacket torso
+      ctx.fillStyle = this.animState === 'hit' ? '#ff5c77' : '#2ec4b6';
+      ctx.strokeStyle = '#0b0e1e';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(-20, -6 + bob, 40, 36, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Gold trim lapel
+      ctx.fillStyle = '#ffd166';
+      ctx.fillRect(-5, -4 + bob, 10, 26);
+
+      // Head
+      ctx.fillStyle = '#ffe0bd';
+      ctx.beginPath();
+      ctx.arc(0, -22 + bob, 20, 0, Math.PI * 2);
