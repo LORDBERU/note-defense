@@ -168,3 +168,173 @@
         }
         ctx.restore();
       }
+      for (const t of this.texts) {
+        const a = clamp(t.life / t.maxLife, 0, 1);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.font = `900 ${t.size}px Outfit, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(10, 12, 28, 0.85)';
+        ctx.strokeText(t.label, t.x, t.y);
+        ctx.fillStyle = t.color;
+        ctx.fillText(t.label, t.x, t.y);
+        ctx.restore();
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     3. LAYERED PARALLAX 2D CONCERT STAGE
+     ------------------------------------------------------------------------ */
+  class StageBackground {
+    constructor() {
+      this.notes = Array.from({ length: 22 }, (_, i) => ({
+        x: rand(60, W - 60),
+        y: rand(40, STAGE_BOTTOM),
+        speed: rand(12, 32),
+        size: rand(16, 32),
+        phase: rand(0, Math.PI * 2),
+        glyph: ['♪', '♫', '♬', '𝄞'][i % 4],
+        depth: rand(0.4, 1),
+      }));
+
+      this.crowd = Array.from({ length: 36 }, (_, i) => ({
+        x: (W / 35) * i + rand(-8, 8),
+        r: rand(18, 28),
+        h: rand(36, 62),
+        phase: rand(0, Math.PI * 2),
+        color: i % 2 === 0 ? '#10132a' : '#161a38',
+      }));
+
+      this.lights = [
+        { x: 200, color: '#ff5c77', phase: 0.0 },
+        { x: 420, color: '#ffd166', phase: 1.4 },
+        { x: 640, color: '#4cc9f0', phase: 2.8 },
+        { x: 860, color: '#2ec4b6', phase: 4.1 },
+        { x: 1080, color: '#ff9f1c', phase: 5.3 },
+      ];
+    }
+
+    draw(ctx, time, beatPulse, level = 1, bossActive = false) {
+      // Layer 1: Venue sky/wall gradient
+      const wall = ctx.createLinearGradient(0, 0, 0, STAGE_TOP + 60);
+      if (bossActive) {
+        wall.addColorStop(0, '#1e0f24');
+        wall.addColorStop(0.65, '#331433');
+        wall.addColorStop(1, '#241538');
+      } else if (level === 2) {
+        wall.addColorStop(0, '#101836');
+        wall.addColorStop(0.65, '#1d2754');
+        wall.addColorStop(1, '#26214c');
+      } else {
+        wall.addColorStop(0, '#111530');
+        wall.addColorStop(0.65, '#1b234d');
+        wall.addColorStop(1, '#2b2248');
+      }
+      ctx.fillStyle = wall;
+      ctx.fillRect(0, 0, W, H);
+
+      // Layer 2: Distant stage arches / staff lines
+      ctx.save();
+      ctx.strokeStyle = bossActive ? 'rgba(255, 92, 119, 0.16)' : 'rgba(255, 209, 102, 0.13)';
+      ctx.lineWidth = 2;
+      for (let s = 0; s < 5; s++) {
+        const yB = 96 + s * 12;
+        ctx.beginPath();
+        ctx.moveTo(60, yB);
+        ctx.bezierCurveTo(360, yB - 28 + Math.sin(time) * 8, 920, yB + 28 - Math.sin(time) * 8, W - 60, yB);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Layer 3: Floating parallax musical notes
+      for (const n of this.notes) {
+        const ny = (((n.y - time * n.speed * n.depth) % (STAGE_BOTTOM + 40)) + (STAGE_BOTTOM + 40)) % (STAGE_BOTTOM + 40) - 20;
+        const nx = n.x + Math.sin(time * 1.1 + n.phase) * 18 * n.depth;
+        ctx.save();
+        ctx.globalAlpha = 0.08 + 0.12 * n.depth + beatPulse * 0.05;
+        ctx.fillStyle = bossActive ? '#ff5c77' : '#ffe8b6';
+        ctx.font = `700 ${Math.round(n.size * n.depth)}px Fredoka, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(n.glyph, nx, ny);
+        ctx.restore();
+      }
+
+      // Layer 4: Wooden Stage Floor
+      const floor = ctx.createLinearGradient(0, STAGE_TOP, 0, STAGE_BOTTOM + 20);
+      floor.addColorStop(0, '#3a2948');
+      floor.addColorStop(0.28, '#2b2242');
+      floor.addColorStop(0.75, '#1f203b');
+      floor.addColorStop(1, '#151830');
+      ctx.fillStyle = floor;
+      ctx.fillRect(0, STAGE_TOP + 22, W, STAGE_BOTTOM - STAGE_TOP + 4);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 214, 153, 0.08)';
+      ctx.lineWidth = 1.5;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(W / 2 + i * 74, STAGE_TOP + 22);
+        ctx.lineTo(W / 2 + i * 116, STAGE_BOTTOM + 26);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = bossActive ? 'rgba(255, 92, 119, 0.45)' : 'rgba(255, 209, 102, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, STAGE_TOP + 22);
+      ctx.lineTo(W, STAGE_TOP + 22);
+      ctx.stroke();
+      ctx.restore();
+
+      // Layer 5: Sweeping 2D Spotlight Cones
+      for (const l of this.lights) {
+        const sway = Math.sin(time * (bossActive ? 1.5 : 0.72) + l.phase) * 140;
+        const tx = l.x + sway;
+        const g = ctx.createLinearGradient(l.x, 38, tx, STAGE_BOTTOM - 20);
+        g.addColorStop(0, l.color + '44');
+        g.addColorStop(0.55, l.color + '16');
+        g.addColorStop(1, l.color + '00');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(l.x - 14, 38);
+        ctx.lineTo(l.x + 14, 38);
+        ctx.lineTo(tx + 125, STAGE_BOTTOM - 20);
+        ctx.lineTo(tx - 125, STAGE_BOTTOM - 20);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Layer 6: Beat-reactive Speaker Stacks
+      this.drawSpeaker(ctx, 26, STAGE_TOP + 34, 84, 170, beatPulse, '#4cc9f0');
+      this.drawSpeaker(ctx, W - 110, STAGE_TOP + 34, 84, 170, beatPulse, '#ff5c77');
+
+      // Velvet Side Curtains
+      this.drawCurtain(ctx, 0, 1);
+      this.drawCurtain(ctx, W, -1);
+
+      // Overhead Lighting Truss & Glowing Bulbs
+      ctx.fillStyle = '#0c0f22';
+      ctx.fillRect(0, 0, W, 24);
+      ctx.fillStyle = '#252a4e';
+      ctx.fillRect(0, 24, W, 9);
+      for (const l of this.lights) {
+        ctx.save();
+        ctx.fillStyle = '#191d38';
+        ctx.fillRect(l.x - 16, 20, 32, 16);
+        ctx.shadowColor = l.color;
+        ctx.shadowBlur = 18 + beatPulse * 10;
+        ctx.fillStyle = l.color;
+        ctx.beginPath();
+        ctx.arc(l.x, 38, 8.5 + beatPulse * 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Stage Apron & Footlights
+      const apron = ctx.createLinearGradient(0, STAGE_BOTTOM, 0, STAGE_BOTTOM + 36);
+      apron.addColorStop(0, '#5a3a30');
+      apron.addColorStop(0.28, '#3b2429');
+      apron.addColorStop(1, '#121024');
+      ctx.fillStyle = apron;
