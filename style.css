@@ -590,3 +590,75 @@ body {
   font-size: 0.96rem;
   color: var(--gold);
   margin-bottom: 4px;
+}
+
+.howto-item p {
+  font-size: 0.82rem;
+  color: rgba(255, 248, 235, 0.76);
+  line-height: 1.38;
+}
+
+/* ===== SOUND SETTINGS ===== */
+.slider-group {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slider-group label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  color: rgba(255, 248, 235, 0.85);
+}
+
+.slider-group strong {
+  color: var(--gold);
+}
+
+.slider-group input[type='range'] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.mute-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--cream);
+  cursor: pointer;
+  margin: 4px 0;
+}
+
+.mute-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--coral);
+}
+
+/* ===== GRADE & STATS ===== */
+.grade-badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--gold), var(--amber));
+  color: #1a1326;
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 26px rgba(255, 159, 28, 0.45);
+}
+
+.grade-badge.lose {
+  background: linear-gradient(135deg, var(--coral), #c92a49);
+  color: var(--cream);
+  box-shadow: 0 10px 26px rgba(255, 92, 119, 0.45);
+}
+
+.stats-grid {
