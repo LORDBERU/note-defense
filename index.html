@@ -35,3 +35,51 @@
         </div>
 
         <div class="hud-group hud-center">
+          <div class="hud-pill">
+            <span class="hud-label" id="hud-level-label">LVL 1</span>
+            <span id="hud-timer" class="hud-value timer">00:00</span>
+          </div>
+          <div id="hud-boss-wrap" class="boss-hud hidden">
+            <span class="boss-hud-name">MAESTRO DISSONANCE</span>
+            <div class="boss-hp-track">
+              <div id="hud-boss-fill" class="boss-hp-fill" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-chip score-chip" id="score-chip">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-chip combo-chip" id="combo-chip">
+            <span class="hud-label">COMBO</span>
+            <span id="hud-combo" class="hud-value">x1</span>
+          </div>
+          <div class="hud-chip acc-chip">
+            <span class="hud-label">ACC</span>
+            <span id="hud-acc" class="hud-value small">100%</span>
+          </div>
+          <button id="btn-hud-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause Game">❚❚</button>
+          <button id="btn-hud-restart" class="icon-btn" type="button" title="Restart" aria-label="Restart Level">↻</button>
+          <button id="btn-hud-menu" class="icon-btn" type="button" title="Main Menu" aria-label="Main Menu">⌂</button>
+        </div>
+      </header>
+
+      <!-- Bottom Beat Guide & Mobile Shield Button -->
+      <div id="beat-bar" class="beat-bar hidden" aria-hidden="true">
+        <div class="beat-dots">
+          <span class="beat-dot" data-beat="0"></span>
+          <span class="beat-dot" data-beat="1"></span>
+          <span class="beat-dot" data-beat="2"></span>
+          <span class="beat-dot" data-beat="3"></span>
+        </div>
+        <button id="btn-touch-shield" class="touch-shield-btn" type="button">
+          SHIELD <kbd>SPACE</kbd>
+        </button>
+      </div>
+
+      <!-- Tutorial Callout Banner (Level 1) -->
+      <div id="tutorial-banner" class="tutorial-banner hidden" aria-live="polite"></div>
+
+      <!-- ===== MAIN MENU OVERLAY ===== -->
