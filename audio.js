@@ -123,3 +123,74 @@
       if (this.beatTimer >= beatDuration) {
         this.beatTimer -= beatDuration;
         this.triggerBeat(this.beatIndex);
+        if (this.onBeatCallback) this.onBeatCallback(this.beatIndex);
+        this.beatIndex++;
+      }
+    }
+
+    triggerBeat(idx) {
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const now = this.ctx.currentTime;
+      const step = idx % 4;
+      const bar = Math.floor(idx / 4) % this.chordProg.length;
+
+      // Kick drum on every beat
+      const kick = this.ctx.createOscillator();
+      const kGain = this.ctx.createGain();
+      kick.type = 'sine';
+      kick.frequency.setValueAtTime(step === 0 ? 155 : 132, now);
+      kick.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      kGain.gain.setValueAtTime(step === 0 ? 0.42 : 0.28, now);
+      kGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      kick.connect(kGain);
+      kGain.connect(this.musicGain);
+      kick.start(now);
+      kick.stop(now + 0.17);
+
+      // Subtle off-beat hi-hat pulse
+      const hat = this.ctx.createOscillator();
+      const hGain = this.ctx.createGain();
+      hat.type = 'square';
+      hat.frequency.setValueAtTime(step % 2 === 1 ? 1400 : 980, now);
+      hGain.gain.setValueAtTime(0.04, now);
+      hGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      hat.connect(hGain);
+      hGain.connect(this.musicGain);
+      hat.start(now);
+      hat.stop(now + 0.05);
+
+      // Bass note on beat 0 and 2
+      if (step === 0 || step === 2) {
+        const bass = this.ctx.createOscillator();
+        const bGain = this.ctx.createGain();
+        bass.type = 'triangle';
+        bass.frequency.setValueAtTime(this.bassNotes[bar], now);
+        bGain.gain.setValueAtTime(0.22, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        bass.connect(bGain);
+        bGain.connect(this.musicGain);
+        bass.start(now);
+        bass.stop(now + 0.36);
+      }
+
+      // Warm chord stab on beat 0
+      if (step === 0) {
+        const chord = this.chordProg[bar];
+        chord.forEach((f) => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.06, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.connect(g);
+          g.connect(this.musicGain);
+          osc.start(now);
+          osc.stop(now + 0.5);
+        });
+      }
+    }
+
+    playTone(freq, duration = 0.14, type = 'triangle', peak = 0.18, slideTo = null, delay = 0) {
+      if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
+      const start = this.ctx.currentTime + delay;
