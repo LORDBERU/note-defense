@@ -1217,3 +1217,116 @@
       }
 
       if (this.boss) {
+        this.boss.y = 390 + Math.sin(this.time * 1.4) * 55;
+        this.boss.hitFlash = Math.max(0, this.boss.hitFlash - dt * 5);
+      }
+
+      // Update incoming attacks
+      for (let i = this.attacks.length - 1; i >= 0; i--) {
+        const a = this.attacks[i];
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+
+        if (a.type === 'zigzag') {
+          a.y += Math.sin(this.time * 10 + a.phase) * 110 * dt;
+        }
+        if (a.type === 'bounce' && !a.bounced && (a.y < STAGE_TOP + 34 || a.y > STAGE_BOTTOM - 34)) {
+          a.vy *= -1;
+          a.bounced = true;
+        }
+
+        // Static obstacle gentle deflection in Level 1
+        for (const ob of this.staticObstacles) {
+          if (a.x > ob.x && a.x < ob.x + ob.w && a.y > ob.y && a.y < ob.y + ob.h) {
+            const targetAngle = Math.atan2(this.musician.y - a.y, this.musician.x - a.x);
+            a.vx = Math.cos(targetAngle) * a.speed;
+            a.vy = Math.sin(targetAngle) * a.speed;
+            a.x = ob.x - a.r;
+          }
+        }
+
+        // Check collision with musician
+        if (dist(a.x, a.y, this.musician.x, this.musician.y) <= this.musician.radius + a.r - 4) {
+          if (this.musician.shieldActive) {
+            this.performBlockAction();
+          } else {
+            this.damageMusician(a.dmg, a.x, a.y);
+            this.attacks.splice(i, 1);
+          }
+        } else if (a.x < -120 || a.x > W + 120 || a.y < -120 || a.y > H + 120) {
+          this.attacks.splice(i, 1);
+        }
+      }
+
+      this.updateHUD();
+    }
+
+    draw() {
+      const ctx = this.ctx;
+      ctx.save();
+      if (this.shake > 0.2) {
+        ctx.translate(rand(-this.shake, this.shake), rand(-this.shake, this.shake));
+      }
+
+      this.bg.draw(ctx, this.time, this.beatPulse, this.level, Boolean(this.boss));
+
+      // Draw lane guide for Level 1 clarity
+      if (this.mode === 'playing' && this.level === 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 209, 102, 0.16)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([16, 14]);
+        ctx.beginPath();
+        ctx.moveTo(this.musician.x + 86, this.musician.y);
+        ctx.lineTo(W, this.musician.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Danger zones (Level 2)
+      for (const dz of this.dangerZones) {
+        ctx.save();
+        ctx.fillStyle = dz.active ? 'rgba(255, 92, 119, 0.28)' : 'rgba(255, 209, 102, 0.12)';
+        ctx.strokeStyle = dz.active ? '#ff5c77' : '#ffd166';
+        ctx.lineWidth = 3;
+        ctx.setLineDash(dz.active ? [] : [8, 6]);
+        ctx.beginPath();
+        ctx.arc(dz.x, dz.y, dz.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Static obstacles (Level 1)
+      for (const ob of this.staticObstacles) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(76, 201, 240, 0.22)';
+        ctx.strokeStyle = ob.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(ob.x, ob.y, ob.w, ob.h, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Moving barriers (Level 2)
+      for (const mb of this.movingBarriers) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.24)';
+        ctx.strokeStyle = mb.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(mb.x, mb.y, mb.w, mb.h, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Rotating sound-wave hazard (Level 2)
+      for (const rot of this.rotators) {
+        ctx.save();
+        ctx.translate(rot.x, rot.y);
+        ctx.rotate(rot.angle);
+        ctx.strokeStyle = 'rgba(224, 86, 253, 0.65)';
+        ctx.lineWidth = 5;
