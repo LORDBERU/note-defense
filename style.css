@@ -99,3 +99,104 @@ body {
 .hud-health-top {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.hud-hp-text {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(0.65rem, 0.85vw, 0.78rem);
+  font-weight: 800;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.health-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.health-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--teal), #5ef2d6);
+  transition: width 0.22s ease, background 0.22s ease;
+}
+
+.health-fill.warn {
+  background: linear-gradient(90deg, var(--amber), var(--gold));
+}
+
+.health-fill.danger {
+  background: linear-gradient(90deg, #ff2e55, var(--coral));
+}
+
+.hud-chip,
+.hud-pill {
+  background: rgba(12, 16, 36, 0.8);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 6px 12px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hud-pill {
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+
+.hud-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(0.55rem, 0.75vw, 0.7rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 248, 235, 0.62);
+}
+
+.hud-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(0.95rem, 1.5vw, 1.35rem);
+  font-weight: 800;
+  color: var(--cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-value.small {
+  font-size: clamp(0.76rem, 1.05vw, 0.96rem);
+}
+
+.hud-value.teal {
+  color: var(--teal);
+}
+
+.hud-value.timer {
+  color: var(--gold);
+}
+
+.combo-chip .hud-value {
+  color: var(--gold);
+}
+
+.score-chip.pop {
+  transform: scale(1.08);
+  border-color: var(--gold);
+}
+
+.combo-chip.hot {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
+}
+
+.hud-center {
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.boss-hud {
