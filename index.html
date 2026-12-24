@@ -152,3 +152,40 @@
               <h4>Timing Feedback</h4>
               <p><strong>PERFECT</strong> blocks earn bonus points and boost your combo multiplier. <strong>GOOD</strong> blocks still keep you safe.</p>
             </div>
+            <div class="howto-item">
+              <span class="howto-icon">🚧</span>
+              <h4>Obstacles &amp; Hazards</h4>
+              <p>Stage barriers deflect notes in Level 1. Level 2 adds moving barriers, rotating sound-waves, and danger zones.</p>
+            </div>
+            <div class="howto-item">
+              <span class="howto-icon">👑</span>
+              <h4>Beat the Boss</h4>
+              <p>Survive the rhythmic barrage of <strong>Maestro Dissonance</strong> at the end of Level 2 to win the Grand Encore!</p>
+            </div>
+          </div>
+          <button id="btn-howto-back" class="btn-glow btn-primary" type="button">GOT IT</button>
+        </div>
+      </section>
+
+      <!-- ===== SOUND SETTINGS MODAL ===== -->
+      <section id="screen-sound" class="overlay hidden">
+        <div class="modal-card">
+          <h2 class="modal-heading">SOUND SETTINGS</h2>
+          <div class="slider-group">
+            <label for="slider-music">
+              <span>Background Music</span>
+              <strong id="val-music">65%</strong>
+            </label>
+            <input id="slider-music" type="range" min="0" max="100" value="65" />
+          </div>
+          <div class="slider-group">
+            <label for="slider-sfx">
+              <span>Sound Effects</span>
+              <strong id="val-sfx">80%</strong>
+            </label>
+            <input id="slider-sfx" type="range" min="0" max="100" value="80" />
+          </div>
+          <label class="mute-toggle">
+            <input id="chk-mute" type="checkbox" />
+            <span>Mute All Audio</span>
+          </label>
