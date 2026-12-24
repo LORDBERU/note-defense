@@ -488,3 +488,105 @@ body {
   transform: none !important;
   box-shadow: none !important;
 }
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.modal-actions.column {
+  flex-direction: column;
+}
+
+/* ===== LEVEL SELECT ===== */
+.levels-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.level-card {
+  background: rgba(10, 13, 30, 0.72);
+  border: 1px solid rgba(255, 209, 102, 0.26);
+  border-radius: 16px;
+  padding: 18px 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.level-card.locked {
+  opacity: 0.72;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.level-tag {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--teal);
+}
+
+.level-card.locked .level-tag {
+  color: var(--coral);
+}
+
+.level-card h3 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.2rem;
+  color: var(--cream);
+}
+
+.level-card p {
+  font-size: 0.84rem;
+  color: rgba(255, 248, 235, 0.7);
+  line-height: 1.38;
+  flex: 1;
+}
+
+.level-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: rgba(255, 248, 235, 0.78);
+  padding: 6px 0 4px;
+}
+
+.level-meta strong {
+  color: var(--gold);
+}
+
+/* ===== HOW TO PLAY ===== */
+.howto-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  text-align: left;
+}
+
+.howto-item {
+  background: rgba(10, 13, 30, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.howto-icon {
+  font-size: 1.4rem;
+  display: inline-block;
+  margin-bottom: 4px;
+}
+
+.howto-item h4 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.96rem;
+  color: var(--gold);
+  margin-bottom: 4px;
