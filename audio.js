@@ -63,3 +63,63 @@
     }
 
     unlock() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.musicGain = this.ctx.createGain();
+        this.sfxGain = this.ctx.createGain();
+        this.musicGain.connect(this.ctx.destination);
+        this.sfxGain.connect(this.ctx.destination);
+        this.applyVolumes();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    applyVolumes() {
+      if (!this.musicGain || !this.sfxGain || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      this.musicGain.gain.setTargetAtTime(this.muted ? 0 : this.musicVolume * 0.42, now, 0.02);
+      this.sfxGain.gain.setTargetAtTime(this.muted ? 0 : this.sfxVolume * 0.55, now, 0.02);
+    }
+
+    setMusicVolume(v) {
+      this.musicVolume = Math.max(0, Math.min(1, v));
+      this.applyVolumes();
+      this.saveSettings();
+    }
+
+    setSfxVolume(v) {
+      this.sfxVolume = Math.max(0, Math.min(1, v));
+      this.applyVolumes();
+      this.saveSettings();
+    }
+
+    setMuted(m) {
+      this.muted = Boolean(m);
+      this.applyVolumes();
+      this.saveSettings();
+    }
+
+    startMusic(bpm = 104, onBeat = null) {
+      this.bpm = bpm;
+      this.onBeatCallback = onBeat;
+      this.isPlayingMusic = true;
+      this.beatIndex = 0;
+      this.beatTimer = 0;
+    }
+
+    stopMusic() {
+      this.isPlayingMusic = false;
+      this.onBeatCallback = null;
+    }
+
+    update(dt) {
+      if (!this.isPlayingMusic) return;
+      const beatDuration = 60 / this.bpm;
+      this.beatTimer += dt;
+      if (this.beatTimer >= beatDuration) {
+        this.beatTimer -= beatDuration;
+        this.triggerBeat(this.beatIndex);
