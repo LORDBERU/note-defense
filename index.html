@@ -226,3 +226,41 @@
             <button id="btn-vic-next" class="btn-glow btn-primary" type="button">NEXT LEVEL ▶</button>
             <button id="btn-vic-retry" class="btn-glow btn-secondary" type="button">↻ REPLAY</button>
             <button id="btn-vic-menu" class="btn-glow btn-ghost" type="button">⌂ MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== GAME OVER OVERLAY ===== -->
+      <section id="screen-lose" class="overlay hidden">
+        <div class="modal-card">
+          <div class="grade-badge lose">!</div>
+          <h2 class="modal-heading">CURTAIN CALL</h2>
+          <p class="modal-sub">The dissonant notes overwhelmed the stage.</p>
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">SCORE</span><strong id="lose-score" class="stat-value">0</strong></div>
+            <div class="stat-box"><span class="stat-label">ACCURACY</span><strong id="lose-acc" class="stat-value">0%</strong></div>
+            <div class="stat-box"><span class="stat-label">MAX COMBO</span><strong id="lose-combo" class="stat-value">x1</strong></div>
+            <div class="stat-box"><span class="stat-label">RATING</span><strong id="lose-rating" class="stat-value">ENCORE</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-lose-retry" class="btn-glow btn-primary" type="button">↻ RETRY</button>
+            <button id="btn-lose-menu" class="btn-glow btn-ghost" type="button">⌂ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== EXIT OVERLAY ===== -->
+      <section id="screen-exit" class="overlay hidden">
+        <div class="modal-card">
+          <h2 class="modal-heading">THANKS FOR PLAYING</h2>
+          <p class="modal-sub">The stage lights are dimmed. Come back anytime for another encore!</p>
+          <button id="btn-exit-return" class="btn-glow btn-primary" type="button">RETURN TO MENU</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
