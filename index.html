@@ -83,3 +83,35 @@
       <div id="tutorial-banner" class="tutorial-banner hidden" aria-live="polite"></div>
 
       <!-- ===== MAIN MENU OVERLAY ===== -->
+      <section id="screen-menu" class="overlay menu-overlay">
+        <div class="menu-card">
+          <div class="title-badge">2D RHYTHM DEFENSE</div>
+          <h1 class="game-title">
+            <span class="title-note">♫</span>
+            <span class="title-word">NOTE</span>
+            <span class="title-word accent">DEFENSE</span>
+          </h1>
+          <p class="menu-tagline">Sync with the beat. Raise your shield. Defend the stage.</p>
+
+          <nav class="menu-buttons" aria-label="Main Menu">
+            <button id="btn-menu-play" class="btn-glow btn-primary" type="button">▶ PLAY</button>
+            <button id="btn-menu-levels" class="btn-glow btn-secondary" type="button">♪ LEVEL SELECTION</button>
+            <button id="btn-menu-howto" class="btn-glow btn-secondary" type="button">? HOW TO PLAY</button>
+            <button id="btn-menu-sound" class="btn-glow btn-secondary" type="button">🔊 SOUND SETTINGS</button>
+            <button id="btn-menu-exit" class="btn-glow btn-ghost" type="button">✕ EXIT</button>
+          </nav>
+        </div>
+      </section>
+
+      <!-- ===== LEVEL SELECTION MODAL ===== -->
+      <section id="screen-levels" class="overlay hidden">
+        <div class="modal-card wide">
+          <h2 class="modal-heading">SELECT LEVEL</h2>
+          <p class="modal-sub">Complete Level 1 to unlock the Level 2 Boss Encounter.</p>
+
+          <div class="levels-grid">
+            <article class="level-card" id="card-level-1">
+              <div class="level-tag">STAGE 01 · EASY</div>
+              <h3>Soundcheck Stage</h3>
+              <p>Learn rhythmic blocking on a single incoming lane with static deflecting barriers.</p>
+              <div class="level-meta">
