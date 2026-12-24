@@ -315,3 +315,90 @@ body {
   position: absolute;
   top: 76px;
   left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 16, 36, 0.88);
+  border: 1px solid rgba(255, 209, 102, 0.5);
+  border-radius: 999px;
+  padding: 7px 20px;
+  font-size: clamp(0.76rem, 1.05vw, 0.95rem);
+  font-weight: 600;
+  color: var(--gold);
+  z-index: 11;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.3s ease;
+}
+
+/* ===== OVERLAYS & MENUS ===== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: radial-gradient(circle at 50% 42%, rgba(20, 24, 52, 0.42), rgba(7, 9, 22, 0.82));
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  z-index: 25;
+  transition: opacity 0.28s ease, visibility 0.28s ease;
+}
+
+.menu-overlay {
+  background: radial-gradient(circle at 50% 42%, rgba(20, 24, 52, 0.22), rgba(7, 9, 22, 0.68));
+}
+
+.menu-card,
+.modal-card {
+  width: min(440px, 94%);
+  background: linear-gradient(165deg, rgba(26, 31, 66, 0.94), rgba(12, 15, 34, 0.96));
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  padding: clamp(20px, 3vw, 34px) clamp(18px, 2.8vw, 32px);
+  text-align: center;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.modal-card.wide {
+  width: min(740px, 95%);
+}
+
+.title-badge {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  color: var(--teal);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(46, 196, 182, 0.14);
+  border: 1px solid rgba(46, 196, 182, 0.35);
+}
+
+.game-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2.1rem, 4.8vw, 3.4rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: 0.04em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.title-note {
+  font-size: clamp(1.8rem, 3.6vw, 2.6rem);
+  color: var(--gold);
+  animation: floatNote 2.4s ease-in-out infinite;
+  margin-bottom: 2px;
+}
+
+.title-word.accent {
+  color: var(--gold);
+}
