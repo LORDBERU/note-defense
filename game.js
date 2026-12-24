@@ -1075,3 +1075,145 @@
             this.goods++;
             const pts = 90 * this.combo;
             this.score += pts;
+            this.audio.playGood();
+            this.fx.text(a.x, a.y - 22, `GOOD +${pts}`, '#4cc9f0', 22);
+          }
+          this.combo = Math.min(8, this.combo + 1);
+          this.maxCombo = Math.max(this.maxCombo, this.combo);
+          this.scoreChipEl.classList.add('pop');
+          setTimeout(() => this.scoreChipEl.classList.remove('pop'), 140);
+
+          this.fx.burst(a.x, a.y, a.color, isPerfect ? 18 : 11, 220);
+          this.fx.ring(a.x, a.y, isPerfect ? '#ffd166' : '#4cc9f0', 76, 0.3, 4);
+
+          if (this.boss && a.fromBoss) {
+            this.boss.hp = Math.max(0, this.boss.hp - 1);
+            this.boss.hitFlash = 1;
+            this.bossFillEl.style.width = `${(this.boss.hp / this.boss.maxHp) * 100}%`;
+            if (this.boss.hp <= 0) {
+              this.fx.burst(this.boss.x, this.boss.y, '#ffd166', 40, 320);
+              this.attacks.splice(i, 1);
+              this.handleVictory();
+              return;
+            }
+          }
+          this.attacks.splice(i, 1);
+        }
+      }
+
+      if (blockedAny) this.updateHUD();
+    }
+
+    damageMusician(amount, x, y) {
+      if (this.musician.invuln > 0) return;
+      this.hp = Math.max(0, this.hp - amount);
+      this.misses++;
+      this.combo = 1;
+      this.musician.triggerHit();
+      this.shake = 12;
+      this.audio.playMiss();
+      this.fx.text(x, y - 24, `MISS -${amount}`, '#ff5c77', 24);
+      this.fx.burst(x, y, '#ff5c77', 12, 180);
+      this.updateHUD();
+      if (this.hp <= 0) {
+        this.handleLose();
+      }
+    }
+
+    getAccuracy() {
+      const total = this.perfects + this.goods + this.misses;
+      if (total === 0) return 100;
+      return Math.round(((this.perfects + this.goods * 0.75) / total) * 100);
+    }
+
+    getGrade(acc) {
+      if (acc >= 92) return { g: 'S', label: 'VIRTUOSO' };
+      if (acc >= 80) return { g: 'A', label: 'HEADLINER' };
+      if (acc >= 65) return { g: 'B', label: 'GROOVE' };
+      return { g: 'C', label: 'ENCORE' };
+    }
+
+    handleVictory() {
+      this.mode = 'victory';
+      this.audio.stopMusic();
+      this.audio.playVictory();
+      this.musician.triggerVictory();
+      const acc = this.getAccuracy();
+      const grade = this.getGrade(acc);
+      this.save.recordWin(this.level, this.score, acc, this.maxCombo);
+
+      document.getElementById('vic-grade').textContent = grade.g;
+      document.getElementById('vic-title').textContent = this.level === 1 ? 'STAGE 1 CLEAR!' : 'GRAND ENCORE VICTORY!';
+      document.getElementById('vic-sub').textContent = this.level === 1 ? 'Level 2 is now unlocked!' : 'You defeated Maestro Dissonance!';
+      document.getElementById('vic-score').textContent = this.score.toLocaleString();
+      document.getElementById('vic-acc').textContent = `${acc}%`;
+      document.getElementById('vic-combo').textContent = `x${this.maxCombo}`;
+      document.getElementById('vic-rating').textContent = grade.label;
+      document.getElementById('btn-vic-next').style.display = this.level === 1 ? 'inline-block' : 'none';
+
+      this.hudEl.classList.add('hidden');
+      this.beatBarEl.classList.add('hidden');
+      this.tutorialEl.classList.add('hidden');
+      this.showScreen('victory');
+    }
+
+    handleLose() {
+      this.mode = 'lose';
+      this.audio.stopMusic();
+      this.audio.playLose();
+      const acc = this.getAccuracy();
+      const grade = this.getGrade(acc);
+
+      document.getElementById('lose-score').textContent = this.score.toLocaleString();
+      document.getElementById('lose-acc').textContent = `${acc}%`;
+      document.getElementById('lose-combo').textContent = `x${this.maxCombo}`;
+      document.getElementById('lose-rating').textContent = grade.label;
+
+      this.hudEl.classList.add('hidden');
+      this.beatBarEl.classList.add('hidden');
+      this.tutorialEl.classList.add('hidden');
+      this.showScreen('lose');
+    }
+
+    updateHUD() {
+      const pct = (this.hp / this.maxHp) * 100;
+      this.hpFillEl.style.width = `${pct}%`;
+      this.hpFillEl.className = 'health-fill' + (pct <= 30 ? ' danger' : pct <= 60 ? ' warn' : '');
+      this.hpTextEl.textContent = `${this.hp} / ${this.maxHp}`;
+      this.shieldTextEl.textContent = this.musician.shieldActive ? 'ACTIVE' : 'READY';
+      this.scoreEl.textContent = this.score.toLocaleString();
+      this.comboEl.textContent = `x${this.combo}`;
+      this.comboChipEl.classList.toggle('hot', this.combo >= 4);
+      this.accEl.textContent = `${this.getAccuracy()}%`;
+      const m = String(Math.floor(this.elapsed / 60)).padStart(2, '0');
+      const s = String(Math.floor(this.elapsed % 60)).padStart(2, '0');
+      this.timerEl.textContent = `${m}:${s}`;
+    }
+
+    update(dt) {
+      this.time += dt;
+      this.beatPulse = Math.max(0, this.beatPulse - dt * 3.6);
+      this.shake = Math.max(0, this.shake - dt * 34);
+      this.audio.update(dt);
+      this.fx.update(dt);
+
+      if (this.mode !== 'playing') return;
+
+      this.elapsed += dt;
+      this.musician.update(dt);
+
+      // Update moving barriers & rotators
+      for (const mb of this.movingBarriers) {
+        mb.y = mb.baseY + Math.sin(this.time * mb.speed) * mb.amp - mb.h / 2;
+      }
+      for (const rot of this.rotators) {
+        rot.angle += rot.speed * dt;
+      }
+      for (let i = this.dangerZones.length - 1; i >= 0; i--) {
+        const dz = this.dangerZones[i];
+        dz.timer -= dt;
+        if (dz.timer <= 0.7) dz.active = true;
+        if (dz.timer <= 0) this.dangerZones.splice(i, 1);
+      }
+
+      if (this.boss) {
