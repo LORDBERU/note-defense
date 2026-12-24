@@ -707,3 +707,201 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.canvas.width = W * dpr;
       this.canvas.height = H * dpr;
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    showScreen(name) {
+      Object.entries(this.screens).forEach(([k, el]) => {
+        el.classList.toggle('hidden', k !== name);
+      });
+    }
+
+    refreshLevelCards() {
+      const l1 = this.save.data.levels[1];
+      const l2 = this.save.data.levels[2];
+      const unlocked2 = this.save.data.unlockedLevel >= 2;
+
+      document.getElementById('lvl1-best').textContent = l1.bestScore.toLocaleString();
+      document.getElementById('lvl1-acc').textContent = l1.completed ? `${l1.bestAcc}%` : '—';
+      document.getElementById('lvl2-best').textContent = l2.bestScore.toLocaleString();
+      document.getElementById('lvl2-acc').textContent = l2.completed ? `${l2.bestAcc}%` : '—';
+
+      const card2 = document.getElementById('card-level-2');
+      const btn2 = document.getElementById('btn-start-lvl2');
+      const tag2 = document.getElementById('lvl2-tag');
+      card2.classList.toggle('locked', !unlocked2);
+      btn2.disabled = !unlocked2;
+      btn2.textContent = unlocked2 ? 'PLAY STAGE 2' : '🔒 LOCKED';
+      btn2.className = unlocked2 ? 'btn-glow btn-primary full' : 'btn-glow btn-secondary full';
+      tag2.textContent = unlocked2 ? 'STAGE 02 · UNLOCKED' : 'STAGE 02 · LOCKED';
+    }
+
+    initUI() {
+      window.addEventListener('resize', () => this.resizeCanvas());
+
+      // Main Menu
+      document.getElementById('btn-menu-play').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(1);
+      });
+      document.getElementById('btn-menu-levels').addEventListener('click', () => {
+        this.audio.playClick();
+        this.refreshLevelCards();
+        this.showScreen('levels');
+      });
+      document.getElementById('btn-menu-howto').addEventListener('click', () => {
+        this.audio.playClick();
+        this.showScreen('howto');
+      });
+      document.getElementById('btn-menu-sound').addEventListener('click', () => {
+        this.audio.playClick();
+        this.returnFromSound = 'menu';
+        this.showScreen('sound');
+      });
+      document.getElementById('btn-menu-exit').addEventListener('click', () => {
+        this.audio.playClick();
+        this.showScreen('exit');
+      });
+      document.getElementById('btn-exit-return').addEventListener('click', () => {
+        this.audio.playClick();
+        this.showScreen('menu');
+      });
+
+      // Level Select
+      document.getElementById('btn-start-lvl1').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(1);
+      });
+      document.getElementById('btn-start-lvl2').addEventListener('click', () => {
+        if (this.save.data.unlockedLevel >= 2) {
+          this.audio.playClick();
+          this.startLevel(2);
+        }
+      });
+      document.getElementById('btn-levels-back').addEventListener('click', () => {
+        this.audio.playClick();
+        this.showScreen('menu');
+      });
+
+      // How to play
+      document.getElementById('btn-howto-back').addEventListener('click', () => {
+        this.audio.playClick();
+        this.showScreen('menu');
+      });
+
+      // Sound settings
+      const sMusic = document.getElementById('slider-music');
+      const sSfx = document.getElementById('slider-sfx');
+      const chkMute = document.getElementById('chk-mute');
+      const vMusic = document.getElementById('val-music');
+      const vSfx = document.getElementById('val-sfx');
+
+      sMusic.value = Math.round(this.audio.musicVolume * 100);
+      sSfx.value = Math.round(this.audio.sfxVolume * 100);
+      chkMute.checked = this.audio.muted;
+      vMusic.textContent = `${sMusic.value}%`;
+      vSfx.textContent = `${sSfx.value}%`;
+
+      sMusic.addEventListener('input', () => {
+        this.audio.unlock();
+        this.audio.setMusicVolume(Number(sMusic.value) / 100);
+        vMusic.textContent = `${sMusic.value}%`;
+      });
+      sSfx.addEventListener('input', () => {
+        this.audio.unlock();
+        this.audio.setSfxVolume(Number(sSfx.value) / 100);
+        vSfx.textContent = `${sSfx.value}%`;
+      });
+      chkMute.addEventListener('change', () => {
+        this.audio.unlock();
+        this.audio.setMuted(chkMute.checked);
+      });
+      document.getElementById('btn-sound-test').addEventListener('click', () => this.audio.playTestChime());
+      document.getElementById('btn-sound-back').addEventListener('click', () => {
+        this.audio.playClick();
+        this.showScreen(this.returnFromSound);
+      });
+
+      // HUD & Pause buttons
+      document.getElementById('btn-hud-pause').addEventListener('click', () => this.togglePause());
+      document.getElementById('btn-hud-restart').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(this.level);
+      });
+      document.getElementById('btn-hud-menu').addEventListener('click', () => this.goToMenu());
+      document.getElementById('btn-pause-resume').addEventListener('click', () => this.togglePause());
+      document.getElementById('btn-pause-restart').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(this.level);
+      });
+      document.getElementById('btn-pause-sound').addEventListener('click', () => {
+        this.audio.playClick();
+        this.returnFromSound = 'pause';
+        this.showScreen('sound');
+      });
+      document.getElementById('btn-pause-menu').addEventListener('click', () => this.goToMenu());
+
+      // Victory & Lose buttons
+      document.getElementById('btn-vic-next').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(2);
+      });
+      document.getElementById('btn-vic-retry').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(this.level);
+      });
+      document.getElementById('btn-vic-menu').addEventListener('click', () => this.goToMenu());
+      document.getElementById('btn-lose-retry').addEventListener('click', () => {
+        this.audio.playClick();
+        this.startLevel(this.level);
+      });
+      document.getElementById('btn-lose-menu').addEventListener('click', () => this.goToMenu());
+
+      // Shield inputs (Keyboard, Mouse, Touch)
+      const triggerShield = (e) => {
+        if (this.mode !== 'playing') return;
+        if (e && e.cancelable) e.preventDefault();
+        this.audio.unlock();
+        this.performBlockAction();
+      };
+
+      this.canvas.addEventListener('pointerdown', triggerShield);
+      this.touchShieldBtn.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        triggerShield(e);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (this.mode === 'playing') {
+          if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'KeyL', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+            e.preventDefault();
+            if (!e.repeat) this.performBlockAction();
+          } else if (e.code === 'KeyP' || e.code === 'Escape') {
+            this.togglePause();
+          }
+        } else if (this.mode === 'paused' && (e.code === 'KeyP' || e.code === 'Escape')) {
+          this.togglePause();
+        }
+      });
+    }
+
+    goToMenu() {
+      this.audio.playClick();
+      this.audio.stopMusic();
+      this.mode = 'menu';
+      this.hudEl.classList.add('hidden');
+      this.beatBarEl.classList.add('hidden');
+      this.tutorialEl.classList.add('hidden');
+      this.bossHudEl.classList.add('hidden');
+      this.refreshLevelCards();
+      this.showScreen('menu');
+    }
+
+    togglePause() {
+      if (this.mode === 'playing') {
+        this.mode = 'paused';
+        this.audio.isPlayingMusic = false;
+        this.showScreen('pause');
+      } else if (this.mode === 'paused') {
+        this.mode = 'playing';
+        this.audio.isPlayingMusic = true;
