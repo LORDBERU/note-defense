@@ -189,3 +189,40 @@
             <input id="chk-mute" type="checkbox" />
             <span>Mute All Audio</span>
           </label>
+          <div class="modal-actions">
+            <button id="btn-sound-test" class="btn-glow btn-secondary" type="button">♪ TEST CHIME</button>
+            <button id="btn-sound-back" class="btn-glow btn-primary" type="button">DONE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== PAUSE OVERLAY ===== -->
+      <section id="screen-pause" class="overlay hidden">
+        <div class="modal-card">
+          <h2 class="modal-heading">PAUSED</h2>
+          <p class="modal-sub">Catch your breath, maestro.</p>
+          <div class="modal-actions column">
+            <button id="btn-pause-resume" class="btn-glow btn-primary full" type="button">▶ RESUME</button>
+            <button id="btn-pause-restart" class="btn-glow btn-secondary full" type="button">↻ RESTART LEVEL</button>
+            <button id="btn-pause-sound" class="btn-glow btn-secondary full" type="button">🔊 SOUND SETTINGS</button>
+            <button id="btn-pause-menu" class="btn-glow btn-ghost full" type="button">⌂ MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VICTORY / LEVEL COMPLETE OVERLAY ===== -->
+      <section id="screen-victory" class="overlay hidden">
+        <div class="modal-card">
+          <div class="grade-badge" id="vic-grade">S</div>
+          <h2 class="modal-heading" id="vic-title">STAGE CLEAR!</h2>
+          <p class="modal-sub" id="vic-sub">The crowd goes wild!</p>
+          <div class="stats-grid">
+            <div class="stat-box"><span class="stat-label">SCORE</span><strong id="vic-score" class="stat-value gold">0</strong></div>
+            <div class="stat-box"><span class="stat-label">ACCURACY</span><strong id="vic-acc" class="stat-value">100%</strong></div>
+            <div class="stat-box"><span class="stat-label">MAX COMBO</span><strong id="vic-combo" class="stat-value">x1</strong></div>
+            <div class="stat-box"><span class="stat-label">RATING</span><strong id="vic-rating" class="stat-value gold">VIRTUOSO</strong></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-vic-next" class="btn-glow btn-primary" type="button">NEXT LEVEL ▶</button>
+            <button id="btn-vic-retry" class="btn-glow btn-secondary" type="button">↻ REPLAY</button>
+            <button id="btn-vic-menu" class="btn-glow btn-ghost" type="button">⌂ MENU</button>
