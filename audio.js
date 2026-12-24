@@ -194,3 +194,69 @@
     playTone(freq, duration = 0.14, type = 'triangle', peak = 0.18, slideTo = null, delay = 0) {
       if (!this.ctx || this.ctx.state !== 'running' || this.muted) return;
       const start = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(gain);
+      gain.connect(this.sfxGain);
+      osc.start(start);
+      osc.stop(start + duration + 0.02);
+    }
+
+    playClick() {
+      this.unlock();
+      this.playTone(580, 0.06, 'sine', 0.14, 720);
+    }
+
+    playShield() {
+      this.playTone(360, 0.09, 'triangle', 0.12, 540);
+    }
+
+    playPerfect() {
+      this.playTone(659.25, 0.16, 'triangle', 0.22, 880, 0);
+      this.playTone(987.77, 0.2, 'sine', 0.18, 1318.5, 0.04);
+    }
+
+    playGood() {
+      this.playTone(523.25, 0.13, 'triangle', 0.18, 659.25);
+    }
+
+    playMiss() {
+      this.playTone(155, 0.26, 'sawtooth', 0.2, 65);
+      this.playTone(120, 0.2, 'square', 0.1, 52);
+    }
+
+    playAttackSpawn() {
+      this.playTone(280, 0.06, 'sine', 0.06, 220);
+    }
+
+    playBossWarn() {
+      this.playTone(220, 0.22, 'sawtooth', 0.18, 440, 0);
+      this.playTone(220, 0.22, 'sawtooth', 0.18, 440, 0.24);
+    }
+
+    playVictory() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this.playTone(f, 0.28, 'triangle', 0.2, null, i * 0.1);
+      });
+    }
+
+    playLose() {
+      [329.63, 293.66, 246.94, 196.0].forEach((f, i) => {
+        this.playTone(f, 0.28, 'sawtooth', 0.15, null, i * 0.12);
+      });
+    }
+
+    playTestChime() {
+      this.unlock();
+      this.playPerfect();
+    }
+  }
+
+  window.AudioManager = AudioManager;
+})();
