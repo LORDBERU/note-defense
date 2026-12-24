@@ -905,3 +905,173 @@
       } else if (this.mode === 'paused') {
         this.mode = 'playing';
         this.audio.isPlayingMusic = true;
+        this.showScreen(null);
+      }
+    }
+
+    startLevel(levelNum) {
+      this.audio.unlock();
+      this.level = levelNum;
+      this.mode = 'playing';
+      this.elapsed = 0;
+      this.hp = 100;
+      this.score = 0;
+      this.combo = 1;
+      this.maxCombo = 1;
+      this.perfects = 0;
+      this.goods = 0;
+      this.misses = 0;
+      this.beatCount = 0;
+      this.shake = 0;
+      this.attacks.length = 0;
+      this.staticObstacles.length = 0;
+      this.movingBarriers.length = 0;
+      this.rotators.length = 0;
+      this.dangerZones.length = 0;
+      this.boss = null;
+      this.fx.reset();
+      this.musician.reset(levelNum);
+
+      // Setup level geometry
+      if (levelNum === 1) {
+        this.levelLabelEl.textContent = 'LVL 1';
+        this.staticObstacles.push({ x: 760, y: 270, w: 30, h: 120, color: '#4cc9f0' });
+        this.tutorialEl.textContent = 'Watch the incoming notes — press SPACE or Tap when they hit the gold ring!';
+        this.tutorialEl.classList.remove('hidden');
+        this.bossHudEl.classList.add('hidden');
+        this.audio.startMusic(96, (idx) => this.onBeat(idx));
+      } else {
+        this.levelLabelEl.textContent = 'LVL 2';
+        this.tutorialEl.textContent = 'Dual lanes & dynamic hazards! Survive until Maestro Dissonance arrives!';
+        this.tutorialEl.classList.remove('hidden');
+        this.movingBarriers.push({ x: 900, y: 260, w: 24, h: 110, baseY: 360, amp: 135, speed: 1.5, color: '#ffd166' });
+        this.movingBarriers.push({ x: 350, y: 420, w: 24, h: 110, baseY: 360, amp: 135, speed: -1.5, color: '#ffd166' });
+        this.rotators.push({ x: 840, y: 470, r: 58, angle: 0, speed: 1.7 });
+        this.bossHudEl.classList.add('hidden');
+        this.audio.startMusic(112, (idx) => this.onBeat(idx));
+      }
+
+      this.showScreen(null);
+      this.hudEl.classList.remove('hidden');
+      this.beatBarEl.classList.remove('hidden');
+      this.updateHUD();
+    }
+
+    onBeat(idx) {
+      this.beatPulse = 1;
+      this.beatCount++;
+      this.beatDots.forEach((d, i) => d.classList.toggle('active', i === idx % 4));
+
+      if (this.mode !== 'playing') return;
+
+      // Hide tutorial banner after 8 beats
+      if (this.beatCount === 9) this.tutorialEl.classList.add('hidden');
+
+      if (this.level === 1) {
+        // Level 1: Introductory single-lane patterns, completes after 28 beats (~18s+ of clear notes)
+        if (this.beatCount <= 28) {
+          if (this.beatCount % 2 === 1 || this.beatCount > 16) {
+            const types = this.beatCount < 10 ? ['heavy'] : this.beatCount < 18 ? ['heavy', 'fast'] : ['fast', 'zigzag', 'heavy'];
+            const type = types[this.beatCount % types.length];
+            this.spawnAttack(W + 30, this.beatCount % 4 === 0 ? 310 : 412, type);
+          }
+        } else if (this.attacks.length === 0) {
+          this.handleVictory();
+        }
+      } else {
+        // Level 2: Dual lanes + hazards -> Boss at beat 20
+        if (!this.boss && this.beatCount === 18) {
+          this.spawnBoss();
+        }
+
+        if (!this.boss) {
+          if (this.beatCount % 2 === 1) {
+            const fromRight = this.beatCount % 4 === 1;
+            const types = ['fast', 'zigzag', 'bounce', 'wave', 'heavy'];
+            const type = types[this.beatCount % types.length];
+            this.spawnAttack(fromRight ? W + 30 : -30, fromRight ? rand(300, 480) : rand(300, 480), type);
+          }
+          if (this.beatCount % 6 === 0) {
+            this.dangerZones.push({ x: rand(440, 840), y: rand(270, 500), r: 62, timer: 2.2, active: false });
+          }
+        } else if (this.boss.hp > 0) {
+          // Boss rhythmic attack sequences with short recovery windows
+          const phase = this.beatCount % 8;
+          if (phase < 5) {
+            const type = ['fast', 'zigzag', 'wave', 'heavy', 'bounce'][phase];
+            this.spawnAttack(this.boss.x - 40, this.boss.y + rand(-60, 60), type, true);
+            if (phase === 2) {
+              this.spawnAttack(-30, rand(320, 470), 'fast');
+            }
+          }
+        }
+      }
+    }
+
+    spawnBoss() {
+      this.audio.playBossWarn();
+      this.boss = {
+        x: W - 180,
+        y: 390,
+        r: 72,
+        hp: 16,
+        maxHp: 16,
+        phase: 0,
+        hitFlash: 0,
+      };
+      this.bossHudEl.classList.remove('hidden');
+      this.bossFillEl.style.width = '100%';
+      this.fx.text(W / 2, 230, 'WARNING: MAESTRO DISSONANCE!', '#ff5c77', 34);
+    }
+
+    spawnAttack(x, y, type = 'fast', fromBoss = false) {
+      const cfg = {
+        fast: { r: 18, speed: 340, color: '#ffd166', glyph: '♪', dmg: 12 },
+        heavy: { r: 28, speed: 225, color: '#6c5ce7', glyph: '𝄢', dmg: 18 },
+        zigzag: { r: 20, speed: 270, color: '#e056fd', glyph: '♫', dmg: 14 },
+        bounce: { r: 21, speed: 285, color: '#2ec4b6', glyph: '♬', dmg: 14 },
+        wave: { r: 24, speed: 250, color: '#4cc9f0', glyph: '◎', dmg: 16 },
+      }[type];
+
+      const angle = Math.atan2(this.musician.y - y, this.musician.x - x);
+      this.attacks.push({
+        type,
+        x,
+        y,
+        vx: Math.cos(angle) * cfg.speed,
+        vy: Math.sin(angle) * cfg.speed,
+        r: cfg.r,
+        speed: cfg.speed,
+        color: cfg.color,
+        glyph: cfg.glyph,
+        dmg: cfg.dmg,
+        phase: rand(0, Math.PI * 2),
+        fromBoss,
+        bounced: false,
+      });
+      this.audio.playAttackSpawn();
+    }
+
+    performBlockAction() {
+      if (!this.musician.activateShield()) return;
+      this.audio.playShield();
+      this.fx.ring(this.musician.x, this.musician.y, '#4cc9f0', this.musician.shieldRadius + 16, 0.25, 4);
+
+      let blockedAny = false;
+      for (let i = this.attacks.length - 1; i >= 0; i--) {
+        const a = this.attacks[i];
+        const d = dist(a.x, a.y, this.musician.x, this.musician.y);
+        // Forgiving timing windows for Easy feel
+        if (d <= this.musician.shieldRadius + 68) {
+          blockedAny = true;
+          const isPerfect = Math.abs(d - this.musician.shieldRadius) <= 38;
+          if (isPerfect) {
+            this.perfects++;
+            const pts = 150 * this.combo;
+            this.score += pts;
+            this.audio.playPerfect();
+            this.fx.text(a.x, a.y - 26, `PERFECT! +${pts}`, '#ffd166', 26);
+          } else {
+            this.goods++;
+            const pts = 90 * this.combo;
+            this.score += pts;
