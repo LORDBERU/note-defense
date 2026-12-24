@@ -565,3 +565,145 @@
       ctx.fillStyle = '#ffe0bd';
       ctx.beginPath();
       ctx.arc(0, -22 + bob, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Stylish hair
+      ctx.fillStyle = '#241b3d';
+      ctx.beginPath();
+      ctx.arc(0, -26 + bob, 20, Math.PI * 0.96, Math.PI * 2.04);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-16, -30 + bob);
+      ctx.quadraticCurveTo(2, -52 + bob, 20, -32 + bob);
+      ctx.quadraticCurveTo(6, -34 + bob, -16, -30 + bob);
+      ctx.fill();
+
+      // Expressive eyes
+      ctx.fillStyle = '#121530';
+      if (this.animState === 'victory') {
+        ctx.strokeStyle = '#121530';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(-7, -21 + bob, 4, Math.PI, 0);
+        ctx.moveTo(3, -21 + bob);
+        ctx.arc(7, -21 + bob, 4, Math.PI, 0);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.arc(-7, -21 + bob, 3, 0, Math.PI * 2);
+        ctx.arc(7, -21 + bob, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Headphones
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.roundRect(-24, -29 + bob, 8, 16, 4);
+      ctx.roundRect(16, -29 + bob, 8, 16, 4);
+      ctx.fill();
+
+      // Electric Guitar / Keytar
+      ctx.save();
+      const strumAngle = this.animState === 'block' ? -0.35 : this.animState === 'victory' ? -0.7 : 0.1 + Math.sin(time * 9) * 0.08;
+      ctx.translate(4, 10 + bob);
+      ctx.rotate(strumAngle);
+      ctx.fillStyle = '#ffd166';
+      ctx.strokeStyle = '#0b0e1e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(0, -5, 44, 10, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ff5c77';
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 15, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. MAIN GAME ENGINE
+     ------------------------------------------------------------------------ */
+  class NoteDefenseGame {
+    constructor() {
+      this.canvas = document.getElementById('gameCanvas');
+      this.ctx = this.canvas.getContext('2d');
+      this.audio = new AudioManager();
+      this.save = new SaveSystem();
+      this.bg = new StageBackground();
+      this.fx = new FXSystem();
+      this.musician = new Musician();
+
+      // Screens
+      this.screens = {
+        menu: document.getElementById('screen-menu'),
+        levels: document.getElementById('screen-levels'),
+        howto: document.getElementById('screen-howto'),
+        sound: document.getElementById('screen-sound'),
+        pause: document.getElementById('screen-pause'),
+        victory: document.getElementById('screen-victory'),
+        lose: document.getElementById('screen-lose'),
+        exit: document.getElementById('screen-exit'),
+      };
+
+      // HUD
+      this.hudEl = document.getElementById('hud');
+      this.beatBarEl = document.getElementById('beat-bar');
+      this.beatDots = Array.from(document.querySelectorAll('.beat-dot'));
+      this.tutorialEl = document.getElementById('tutorial-banner');
+      this.bossHudEl = document.getElementById('hud-boss-wrap');
+      this.bossFillEl = document.getElementById('hud-boss-fill');
+      this.hpFillEl = document.getElementById('hud-hp-fill');
+      this.hpTextEl = document.getElementById('hud-hp-text');
+      this.shieldTextEl = document.getElementById('hud-shield-text');
+      this.scoreEl = document.getElementById('hud-score');
+      this.scoreChipEl = document.getElementById('score-chip');
+      this.comboEl = document.getElementById('hud-combo');
+      this.comboChipEl = document.getElementById('combo-chip');
+      this.accEl = document.getElementById('hud-acc');
+      this.timerEl = document.getElementById('hud-timer');
+      this.levelLabelEl = document.getElementById('hud-level-label');
+      this.touchShieldBtn = document.getElementById('btn-touch-shield');
+
+      // State
+      this.mode = 'menu'; // menu | playing | paused | victory | lose
+      this.returnFromSound = 'menu';
+      this.level = 1;
+      this.time = 0;
+      this.elapsed = 0;
+      this.beatPulse = 0;
+      this.shake = 0;
+
+      // Gameplay variables
+      this.hp = 100;
+      this.maxHp = 100;
+      this.score = 0;
+      this.combo = 1;
+      this.maxCombo = 1;
+      this.perfects = 0;
+      this.goods = 0;
+      this.misses = 0;
+      this.beatCount = 0;
+      this.attacks = [];
+      this.staticObstacles = [];
+      this.movingBarriers = [];
+      this.rotators = [];
+      this.dangerZones = [];
+      this.boss = null;
+
+      this.lastFrame = 0;
+      this.initUI();
+      this.resizeCanvas();
+      this.refreshLevelCards();
+      requestAnimationFrame((t) => this.loop(t));
+    }
+
+    resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = W * dpr;
+      this.canvas.height = H * dpr;
